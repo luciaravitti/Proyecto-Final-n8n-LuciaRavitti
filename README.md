@@ -112,9 +112,8 @@ Suponiendo un escenario conservador para una tienda online en crecimiento:
 ### Estructura del repositorio
 ```text
 ├── README.md
-├── workflow/
-│   └── Proyecto Final - Lucia Ravitti.json
-└── capturas/
-    ├── captura_tickets_soporte.png
-    └── captura_tickets_soporte.png
+├── Proyecto Final - Lucia Ravitti.json
+├── captura_canvas_workflow.png
+└── captura_tickets_soporte.png
+
 ```
