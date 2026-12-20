@@ -1,0 +1,598 @@
+{
+  "name": "Proyecto Final - Lucia Ravitti",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -784,
+        -1488
+      ],
+      "id": "949f6b98-5b4b-47ae-9d75-0ef347299401",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "fbd1c0f5-ff60-4325-b0fd-c9384f0e162d",
+              "name": "texto_faq",
+              "value": "Envíos: CABA y GBA 24 a 72 hs hábiles; interior 3 a 7 días hábiles. Envío gratis desde $120.000. Talles: XS a XL. Cambios: 30 días corridos, primer cambio de talle sin cargo con etiqueta. Pagos: tarjetas, transferencia (10% off) y cuotas. Pedidos/reclamos: derivar a humano.",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        -560,
+        -1488
+      ],
+      "id": "476f73da-e13d-4734-b9f0-b9c70aaf5c49",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "mode": "insert",
+        "memoryKey": {
+          "__rl": true,
+          "mode": "list",
+          "value": "vector_store_key"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreInMemory",
+      "typeVersion": 1.4,
+      "position": [
+        -304,
+        -1488
+      ],
+      "id": "7df1a4ba-496f-4226-8fdd-b16de8c6fe40",
+      "name": "Simple Vector Store"
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.embeddingsGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        -384,
+        -1296
+      ],
+      "id": "70a41035-cbe2-486a-99d6-8c2c550d35d8",
+      "name": "Embeddings Google Gemini",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "MNWwilFbxfeACIFw",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.documentDefaultDataLoader",
+      "typeVersion": 1.1,
+      "position": [
+        -176,
+        -1296
+      ],
+      "id": "abe9d888-4adf-45f1-b5b1-1119d52f1c28",
+      "name": "Default Data Loader"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.5,
+      "position": [
+        192,
+        -1520
+      ],
+      "id": "76dd7dad-bb11-4bb7-8498-3bad5aeb7096",
+      "name": "When chat message received",
+      "webhookId": "1825122b-0be5-49f2-b1fb-728eb5c0c279"
+    },
+    {
+      "parameters": {
+        "options": {
+          "systemMessage": "Sos el asistente virtual por WhatsApp de una tienda online de indumentaria. Respondé en forma breve (máx. 3-4 líneas) y amable usando ÚNICAMENTE la información recuperada de la Vector Store (envíos, talles, cambios, pagos). No inventes precios ni stock. \nSi el usuario consulta por un pedido con número (1001, 1002, etc.), usá la herramienta de Pedidos_Tienda y devolvé el estado y seguimiento.\nSi es un reclamo, un pedido que no figura o algo fuera de la FAQ, avisá que derivás a un representante humano e incluí al final en una línea aparte: DERIVAR_HUMANO: SI (si no se deriva, DERIVAR_HUMANO: NO)."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        416,
+        -1520
+      ],
+      "id": "57f9c55e-3d04-4d1f-91ec-5a5defee60bf",
+      "name": "AI Agent",
+      "onError": "continueErrorOutput",
+      "notes": "Manejo de errores: Continue (using error output) activo para evitar caídas ante timeouts o fallos de Gemini/RAG. Conectar rama de error a contingencia/registro."
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-3.5-flash-lite",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        352,
+        -1312
+      ],
+      "id": "9f1a4518-cdaf-4038-9740-ee162ce3e0d0",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "MNWwilFbxfeACIFw",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "retrieve-as-tool",
+        "toolDescription": "consulta las preguntas frecuentes de la tienda de ropa sobre envíos, talles, cambios y pagos",
+        "memoryKey": {
+          "__rl": true,
+          "mode": "list",
+          "value": "vector_store_key"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreInMemory",
+      "typeVersion": 1.4,
+      "position": [
+        608,
+        -1312
+      ],
+      "id": "1ca134cd-1f69-4ea0-b0e7-834893329824",
+      "name": "Simple Vector Store1"
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.embeddingsGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        608,
+        -1136
+      ],
+      "id": "29110997-8a6f-4ef3-aee8-c13e9b8e14f6",
+      "name": "Embeddings Google Gemini1",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "MNWwilFbxfeACIFw",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Consulta el estado y seguimiento de un pedido de la tienda de ropa usando el id_pedido, cliente o email.",
+        "documentId": {
+          "__rl": true,
+          "value": "1R30g-r5i_HMFcTMTsQXNn2mCoRrsTUbaIgXyVQUuiHE",
+          "mode": "list",
+          "cachedResultName": "Tienda_Ropa_Automatizacion",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1R30g-r5i_HMFcTMTsQXNn2mCoRrsTUbaIgXyVQUuiHE/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Pedidos_Tienda",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1R30g-r5i_HMFcTMTsQXNn2mCoRrsTUbaIgXyVQUuiHE/edit#gid=0"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        720,
+        -1168
+      ],
+      "id": "f26a04b8-4051-41a8-9944-050edd428756",
+      "name": "Get row(s) in sheet in Google Sheets",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "0zkbCHEGwlRnd3TR",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": false,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "b11c8263-3d47-428f-8bbf-92e627e9bdad",
+              "leftValue": "={{ $json.output }}",
+              "rightValue": "DERIVAR_HUMANO: SI",
+              "operator": {
+                "type": "string",
+                "operation": "contains"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {
+          "ignoreCase": true
+        }
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        864,
+        -1696
+      ],
+      "id": "952dc123-2c35-4d2c-a4be-24fc194d4727",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1R30g-r5i_HMFcTMTsQXNn2mCoRrsTUbaIgXyVQUuiHE",
+          "mode": "list",
+          "cachedResultName": "Tienda_Ropa_Automatizacion",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1R30g-r5i_HMFcTMTsQXNn2mCoRrsTUbaIgXyVQUuiHE/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 691082386,
+          "mode": "list",
+          "cachedResultName": "Tickets_Soporte",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1R30g-r5i_HMFcTMTsQXNn2mCoRrsTUbaIgXyVQUuiHE/edit#gid=691082386"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "fecha": "={{ $now.toISO() }}",
+            "session_id": "={{ $('When chat message received').item.json.sessionId }}",
+            "consulta_cliente": "={{ $('When chat message received').item.json.chatInput }}",
+            "accion": "DERIVAR_HUMANO",
+            "estado": "Pendiente"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "fecha",
+              "displayName": "fecha",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "session_id",
+              "displayName": "session_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "consulta_cliente",
+              "displayName": "consulta_cliente",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "accion",
+              "displayName": "accion",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "estado",
+              "displayName": "estado",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1104,
+        -1792
+      ],
+      "id": "0cea78c3-8a5d-4d09-8efb-e5f28fd10917",
+      "name": "Append row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "0zkbCHEGwlRnd3TR",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "eadd538d-c09d-4f19-9f29-882c8d8bce48",
+              "name": "output",
+              "value": "En este momento estamos con demoras técnicas. Por favor intentá nuevamente en unos minutos o aguarda que un asesor te contacte.",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        1184,
+        -1312
+      ],
+      "id": "5c278894-a01f-4b18-ad5b-dd761bd15408",
+      "name": "Edit Fields1"
+    },
+    {
+      "parameters": {
+        "content": "### Manejo de Error (Fallback)\nSi `AI Agent` falla o da timeout (`Continue (using error output)`), `Edit Fields1` devuelve un mensaje de contingencia sin romper el flujo.",
+        "height": 256,
+        "width": 336
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        1072,
+        -1408
+      ],
+      "typeVersion": 1,
+      "id": "1dc18d44-6683-4d8d-a9ab-88d0cb85389c",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "content": "### Ingesta RAG — Carga manual de políticas/FAQ con Embeddings Google Gemini.\n",
+        "height": 256,
+        "width": 368,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -352,
+        -1616
+      ],
+      "typeVersion": 1,
+      "id": "91cbdbf6-cdf2-4368-abd3-7e02547eaf02",
+      "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "content": "### Agente + 2 Fuentes — RAG (Simple Vector Store1) + Pedidos_Tienda (Sheets Tool).",
+        "height": 592,
+        "width": 528,
+        "color": 6
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        320,
+        -1616
+      ],
+      "typeVersion": 1,
+      "id": "cc0735d0-8b4e-418d-a09d-ee26f3646ddb",
+      "name": "Sticky Note2"
+    },
+    {
+      "parameters": {
+        "content": " ### Decisión y Enrutamiento\n* **True (`DERIVAR_HUMANO: SI`):** Registra el ticket en `Tickets_Soporte` para atención humana.\n* **False:** Respuesta resuelta por el Agente (FAQ o estado de pedido), sin escalar.",
+        "height": 448,
+        "width": 480,
+        "color": 3
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        976,
+        -1920
+      ],
+      "typeVersion": 1,
+      "id": "2f963c99-73cd-4b01-bf4c-728a08a0b8b8",
+      "name": "Sticky Note3"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "26bda6c0-1a02-438f-912b-b6917823b68c",
+              "name": "output",
+              "value": "={{ $json.output.replace(/DERIVAR_HUMANO:\\s*NO/gi, '').trim() }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        1104,
+        -1632
+      ],
+      "id": "f4009e52-53f3-4e05-ab28-482ffba96ccb",
+      "name": "Edit Fields2"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings Google Gemini": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Simple Vector Store",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Default Data Loader": {
+      "ai_document": [
+        [
+          {
+            "node": "Simple Vector Store",
+            "type": "ai_document",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Simple Vector Store",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Vector Store1": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings Google Gemini1": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Simple Vector Store1",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet in Google Sheets": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Edit Fields1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Edit Fields2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "cf679465-f3ef-4d80-ab67-212518458dfb",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "f37d9e4db3ef2f382e37d17728099f838b1fa399300943e4c06d3380101862fc"
+  },
+  "nodeGroups": [],
+  "id": "wt89y1bFD0TN4oVt",
+  "tags": []
+}
