@@ -115,6 +115,6 @@ Suponiendo un escenario conservador para una tienda online en crecimiento:
 ├── workflow/
 │   └── Proyecto Final - Lucia Ravitti.json
 └── capturas/
-    ├── canvas-workflow.png
-    └── tickets-soporte.png
+    ├── captura_tickets_soporte.png
+    └── captura_tickets_soporte.png
 ```
